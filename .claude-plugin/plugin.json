@@ -1,6 +1,6 @@
 {
   "name": "jarvis-raccoon",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Jarvis, a small raccoon who sits above the prompt and wears a hat for the season, or one you choose",
   "types": "./types/index.d.ts"
 }

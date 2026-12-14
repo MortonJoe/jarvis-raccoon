@@ -16,6 +16,8 @@ const STROLL = 0.2
 const TROT = 0.45
 /** About ninety seconds asleep after each idle walk. */
 const NAP_TICKS = 700
+/** How long each z of a nap shows before the next joins it. */
+const SNORE_TICKS = 8
 /** About ten seconds sitting, between scraps and before a nap. */
 const PAUSE_TICKS = 77
 const BEND_TICKS = 4
@@ -136,7 +138,7 @@ const Pacer: ClientModule<Props, State> = (props, surface) => {
         </Box>
       ) : null}
       <Box position="absolute" left={x} top={0} width={SPRITE_COLUMNS} height={SPRITE_ROWS}>
-        {draw(runs({ step: Math.floor(step), wave, isLeft, meal, isSitting: pauseLeft > 0, isNapping: pauseLeft === 0 && napLeft > 0, hat: props.hat }), SPRITE_COLUMNS, SPRITE_ROWS)}
+        {draw(runs({ step: Math.floor(step), wave, isLeft, meal, isSitting: pauseLeft > 0, isNapping: pauseLeft === 0 && napLeft > 0, snores: Math.floor((NAP_TICKS - napLeft) / SNORE_TICKS) % 4, hat: props.hat }), SPRITE_COLUMNS, SPRITE_ROWS)}
       </Box>
     </Box>
   )

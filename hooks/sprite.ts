@@ -61,6 +61,13 @@ const SITTING = [
   '.....bbbbbbbbbbbbbblbbbb',
 ]
 
+/** The z's of a nap, in the order they appear: each higher and larger. */
+const SNORES = [
+  { left: 11, top: 10, art: ['sss', '..s', 's..', 'sss'] },
+  { left: 7, top: 5, art: ['ssss', '..s.', '.s..', 'ssss'] },
+  { left: 1, top: 0, art: ['sssss', '...s.', '..s..', '.s...', 'sssss'] },
+]
+
 const PAW = ['b.b.b', 'bbbbb', '.bbb.', '.bbb.', '..dd.', '..ddd', '...dd', '...dd']
 
 /** Scraps, seven pixels by six: apple core, pizza slice, chocolate chip cookie, drumstick, candy cane. */
@@ -93,7 +100,7 @@ const STEPS = [
 
 /** `bites` is null while he is still bending down for it. */
 export type Meal = { kind: number; bites: number | null; chew: number }
-export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; isSitting?: boolean; hat: HatChoice }
+export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; snores?: number; isSitting?: boolean; hat: HatChoice }
 export type Run = { x: number; y: number; length: number; color: string }
 
 const blank = (width: number, height: number): string[][] =>
@@ -132,7 +139,7 @@ export const trashRuns = (kind: number, isLeft: boolean): Run[] => {
 }
 
 /** The drawing as horizontal runs of one color. */
-export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSitting = false, hat }: Pose): Run[] => {
+export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, snores = 0, isSitting = false, hat }: Pose): Run[] => {
   const grid = blank(WIDTH, HEIGHT)
   const worn = HATS[hat.name]
   const colors = worn
@@ -148,6 +155,10 @@ export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSit
     // Curled low with his legs tucked under him and his eyes shut.
     put(BODY, 0, 7)
     putHead(HEAD.map((row, y) => (y === 7 ? row.replace(/[we]/g, 'k') : row.replace(/e/g, 'l'))), 7)
+    SNORES.slice(0, snores).forEach(({ left, top, art }) => {
+      // The drawing is mirrored when he faces left, and a z must still read as one.
+      stamp(grid, isLeft ? art.map(row => [...row].reverse().join('')) : art, left, top)
+    })
     return toRuns(grid, isLeft, colors)
   }
 

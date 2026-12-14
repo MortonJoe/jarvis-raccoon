@@ -2,7 +2,7 @@
 
 A small pixel-art raccoon who lives on top of the message box in Claude Code.
 
-- **While Claude is idle**, he strolls across, waves a paw, sits for a moment, and naps for about 90 seconds.
+- **While Claude is idle**, he strolls across, waves a paw, sits for a moment, and naps for about 90 seconds, z's and all.
 - **While Claude is working**, he finds food scraps and eats them: an apple core, a slice of pizza, a chocolate chip cookie and a drumstick. In December he finds candy canes too. He sits between courses.
 - **When the window is in the background**, or reduced motion is on, he stands still.
 

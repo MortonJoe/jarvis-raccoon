@@ -133,3 +133,24 @@ test('candy canes are on the menu in December alone', async ($, on) => {
     await ui.unmount()
   }
 })
+
+test("z's drift up while he naps, and only then", async ($, on) => {
+  mock.clock(on)
+  const ui = await $.ui.mount({
+    plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
+    props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: false, view: {} },
+  })
+  // As wide as he is, so he waves, sits and naps without a walk.
+  await ui.resize({ columns: 16, rows: 7 })
+  const inkOfZs = async () =>
+    (await ui.findAll({ type: 'Box', in: 'pacer' })).filter(box => box.props.backgroundColor === '#9fb0ba').length
+  const seen: number[] = []
+  for (let i = 0; i < 260; i += 1) {
+    await ui.advance(130)
+    seen.push(await inkOfZs())
+  }
+  // Waving and sitting take the first 94 ticks.
+  expect(Math.max(...seen.slice(0, 90))).toBe(0)
+  expect([...new Set(seen.slice(100))].sort((a, b) => a - b)).toEqual([0, 4, 8, 13])
+  await ui.unmount()
+})
