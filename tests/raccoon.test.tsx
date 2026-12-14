@@ -5,7 +5,8 @@ const band = {
   props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 80, scroll: { offset: 0, bodyRows: 9 }, view: {} },
 } as const
 
-test('he walks to the far end, waves, and walks back', async $ => {
+test('he walks to the far end, waves, and walks back', async ($, on) => {
+  mock.clock(on)
   const ui = await $.ui.mount({
     plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: false, view: {} },
@@ -29,7 +30,8 @@ test('he walks to the far end, waves, and walks back', async $ => {
   await ui.unmount()
 })
 
-test('while working he walks to litter, eats it, and finds more', async $ => {
+test('while working he walks to litter, eats it, and finds more', async ($, on) => {
+  mock.clock(on)
   const ui = await $.ui.mount({
     plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: true, view: {} },
@@ -48,7 +50,8 @@ test('while working he walks to litter, eats it, and finds more', async $ => {
   await ui.unmount()
 })
 
-test('other surfaces keep a still Jarvis', async $ => {
+test('other surfaces keep a still Jarvis', async ($, on) => {
+  mock.clock(on)
   for (const surface of ['vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...band, surface })
     expect(await ui.find({ type: 'Svg' })).toBeDefined()
@@ -58,6 +61,7 @@ test('other surfaces keep a still Jarvis', async $ => {
 
 test('/hat changes his hat, remembers it, and refuses what he lacks', async ($, on) => {
   mock.store(on)
+  mock.clock(on, { now: new Date(2026, 11, 13).getTime() })
   on('command.register', () => ({ value: { command: 'hat' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   const start = () => $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -80,6 +84,30 @@ test('/hat changes his hat, remembers it, and refuses what he lacks', async ($, 
   expect(await worn()).toMatch(/green woolly winter hat/)
   await start()
   expect(await worn()).toMatch(/green woolly winter hat/)
+  await ask('auto')
+  expect(await worn()).toMatch(/Santa hat/)
   await ask('none')
   expect(await worn()).toMatch(/no hat/)
+})
+
+test('left to himself, his hats follow the calendar', async ($, on) => {
+  const clock = mock.clock(on, { now: new Date(2026, 0, 1).getTime() })
+  const wornAt = async (time: Date) => {
+    await clock.set(time.getTime())
+    const ui = await $.ui.mount({ ...band, surface: 'vscode' })
+    const alt = (await ui.find({ type: 'Svg' }))?.props.alt
+    await ui.unmount()
+    return String(alt).replace('Jarvis the raccoon, waving, with ', '')
+  }
+
+  for (let month = 0; month < 9; month += 1) {
+    expect(await wornAt(new Date(2026, month, 15))).toBe('no hat')
+  }
+  // Each changeover is at local midnight.
+  expect(await wornAt(new Date(2026, 8, 30, 23, 59))).toBe('no hat')
+  expect(await wornAt(new Date(2026, 9, 1))).toBe('pumpkin cap')
+  expect(await wornAt(new Date(2026, 10, 30, 23, 59))).toBe('pumpkin cap')
+  expect(await wornAt(new Date(2026, 11, 1))).toBe('Santa hat')
+  expect(await wornAt(new Date(2026, 11, 31, 23, 59))).toBe('Santa hat')
+  expect(await wornAt(new Date(2027, 0, 1))).toBe('no hat')
 })

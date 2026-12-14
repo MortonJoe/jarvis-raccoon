@@ -54,10 +54,24 @@ export const COLOR_NAMES: Record<string, string> = {
   purple: '#8a5cc2', pink: '#e38bb0', white: '#f7f1ec', black: '#4b4f63',
 }
 
-export const DEFAULT_HAT: HatChoice = { name: 'santa', color: null }
+const NO_HAT: HatChoice = { name: 'none', color: null }
+
+/** What he wears by himself, by month (1 to 12); no hat in the months not named. */
+const SEASONS: Record<number, string> = { 10: 'pumpkin', 11: 'pumpkin', 12: 'santa' }
+
+/** Until a person chooses, his hats follow the calendar. */
+export const DEFAULT_HAT: HatChoice = { name: 'auto', color: null }
+
+/** The hat to draw for a choice at a time, by the person's local calendar. */
+export const hatAt = (choice: HatChoice, now: number): HatChoice => {
+  if (choice.name !== 'auto') return choice
+  const name = SEASONS[new Date(now).getMonth() + 1]
+  return name === undefined ? NO_HAT : { name, color: null }
+}
 
 export const HELP = [
   `Hats: ${Object.keys(HATS).join(', ')}, or none.`,
+  'auto follows the season: pumpkin in October and November, Santa hat in December, no hat otherwise.',
   `Colors, if you like: ${Object.keys(COLOR_NAMES).join(', ')}.`,
   'For example: /hat beanie green',
 ].join('\n')
@@ -66,7 +80,7 @@ export const HELP = [
 export const parseHat = (args: string): HatChoice | null => {
   const [name = '', color, ...rest] = args.trim().toLowerCase().split(/\s+/)
   if (rest.length > 0) return null
-  if (name === 'none') return color === undefined ? { name, color: null } : null
+  if (name === 'none' || name === 'auto') return color === undefined ? { name, color: null } : null
   if (!Object.hasOwn(HATS, name)) return null
   if (color !== undefined && !Object.hasOwn(COLOR_NAMES, color)) return null
   return { name, color: color ?? null }

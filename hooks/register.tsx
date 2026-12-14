@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import { DEFAULT_HAT, HELP, describeHat, parseHat, savedHat } from './hats'
+import { DEFAULT_HAT, HELP, describeHat, hatAt, parseHat, savedHat } from './hats'
 import { HEIGHT, WIDTH, picture } from './sprite'
 
 const MAX_TRACK = 84
@@ -15,7 +15,7 @@ export const register: Register = on => {
     await $.command.register({
       name: 'hat',
       description: 'Choose the hat Jarvis the raccoon wears',
-      argumentHint: '[hat or none] [color]',
+      argumentHint: '[hat, none or auto] [color]',
       immediate: true,
     })
     const saved = savedHat(await $.store.get('hat'))
@@ -26,7 +26,11 @@ export const register: Register = on => {
 
   on('command.run', { command: 'hat' }, async ($, e) => {
     if (e.args.trim() === '') {
-      return { text: `Jarvis is wearing: ${describeHat(await read($, hat))}.\n${HELP}`, isTextDisplayOnly: true }
+      const current = await read($, hat)
+      const worn = describeHat(hatAt(current, await $.clock.now()))
+      const why = current.name === 'auto' ? ' (following the season)' : ''
+
+      return { text: `Jarvis is wearing: ${worn}${why}.\n${HELP}`, isTextDisplayOnly: true }
     }
 
     const choice = parseHat(e.args)
@@ -37,7 +41,12 @@ export const register: Register = on => {
     await update($, hat, () => choice)
     await $.store.set('hat', choice)
 
-    return { text: `Jarvis is now wearing: ${describeHat(choice)}.`, isTextDisplayOnly: true }
+    const worn = describeHat(hatAt(choice, await $.clock.now()))
+    const text = choice.name === 'auto'
+      ? `Jarvis will follow the season. Right now he is wearing: ${worn}.`
+      : `Jarvis is now wearing: ${worn}. /hat auto goes back to the season's.`
+
+    return { text, isTextDisplayOnly: true }
   })
 
   // Desktop: he floats over the message box's top edge, with no card round him.
@@ -47,7 +56,7 @@ export const register: Register = on => {
     }
 
     const { Box, Client } = $.ui.resolve(e)
-    const worn = await read($, hat)
+    const worn = hatAt(await read($, hat), await $.clock.now())
     // The message box is centered: what is free on its right is free on its left.
     const promptColumns = e.props.floatColumns - 2 * e.props.maxColumns - 4
     const track = Math.max(MIN_TRACK, Math.min(MAX_TRACK, promptColumns))
@@ -73,7 +82,7 @@ export const register: Register = on => {
     }
 
     const { Svg } = $.ui.resolve(e)
-    const worn = await read($, hat)
+    const worn = hatAt(await read($, hat), await $.clock.now())
 
     return (
       <Svg

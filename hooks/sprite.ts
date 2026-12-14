@@ -1,6 +1,6 @@
 import type { HatChoice } from '../types'
 
-import { COLOR_NAMES, DEFAULT_HAT, HATS } from './hats'
+import { COLOR_NAMES, HATS } from './hats'
 
 export const WIDTH = 32
 /** Rows kept free above him for a hat. */
@@ -86,7 +86,7 @@ const STEPS = [
 
 /** `bites` is null while he is still bending down for it. */
 export type Meal = { kind: number; bites: number | null; chew: number }
-export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; isSitting?: boolean; hat?: HatChoice }
+export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; isSitting?: boolean; hat: HatChoice }
 export type Run = { x: number; y: number; length: number; color: string }
 
 const blank = (width: number, height: number): string[][] =>
@@ -125,7 +125,7 @@ export const trashRuns = (kind: number, isLeft: boolean): Run[] => {
 }
 
 /** The drawing as horizontal runs of one color. */
-export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSitting = false, hat = DEFAULT_HAT }: Pose): Run[] => {
+export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSitting = false, hat }: Pose): Run[] => {
   const grid = blank(WIDTH, HEIGHT)
   const worn = HATS[hat.name]
   const colors = worn
