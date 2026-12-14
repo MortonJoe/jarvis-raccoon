@@ -11,7 +11,7 @@ export const HEIGHT = HEADROOM + BODY_HEIGHT
 export const COLORS: Record<string, string> = {
   k: '#2b2021', b: '#4a3837', d: '#63504b', m: '#85706a', l: '#c4aca0', c: '#f0e2d8',
   p: '#a97f78', n: '#130d0e', e: '#7a4e36', w: '#ffffff', r: '#c23b50', R: '#8d2136',
-  g: '#6f9a4a', y: '#f2c14e', o: '#c9803a', s: '#9fb0ba', S: '#6f828d',
+  g: '#6f9a4a', y: '#f2c14e', o: '#c9803a', s: '#9fb0ba',
 }
 
 const HEAD = [
@@ -63,11 +63,11 @@ const SITTING = [
 
 const PAW = ['b.b.b', 'bbbbb', '.bbb.', '.bbb.', '..dd.', '..ddd', '...dd', '...dd']
 
-/** Scraps, seven pixels by six: apple core, pizza slice, fish bones, drumstick, candy cane. */
+/** Scraps, seven pixels by six: apple core, pizza slice, chocolate chip cookie, drumstick, candy cane. */
 export const TRASH = [
   ['...og..', '.rrorr.', '..ccc..', '..cnc..', '..ccc..', '.rrrrr.'],
   ['ooooooo', 'oyyyryo', '.yryyy.', '.yyyry.', '..yyy..', '...y...'],
-  ['.....ss', 's.s.sss', 'ss.s.ns', 'sssssss', 'ss.s.ss', 's.s.ss.'],
+  ['.ooooo.', 'ooeoooo', 'oooooeo', 'oeooooo', 'oooeooo', '.ooooo.'],
   ['..ooo..', '.oyooo.', '.ooood.', '..ood..', '...c...', '..c.c..'],
   ['.rccrr.', 'rr..cc.', 'cc..rr.', '....cc.', '....rr.', '....cc.'],
 ]
