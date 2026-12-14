@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const band = {
   plugin: 'jarvis-raccoon', component: 'AbovePrompt',
@@ -10,11 +10,11 @@ test('he walks to the far end, waves, and walks back', async $ => {
     plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: false, view: {} },
   })
-  await ui.resize({ columns: 72, rows: 5 })
+  await ui.resize({ columns: 72, rows: 7 })
   const sprite = async () => {
     const boxes = await ui.findAll({ type: 'Box', in: 'pacer' })
     if (!boxes.some(box => box.props.width === 16)) throw new Error(JSON.stringify(boxes.slice(0, 4)).slice(0, 900))
-    const found = boxes.find(box => box.props.width === 16 && box.props.height === 5)
+    const found = boxes.find(box => box.props.width === 16 && box.props.height === 7)
     return Number(found?.props.left)
   }
   const places: number[] = []
@@ -34,7 +34,7 @@ test('while working he walks to litter, eats it, and finds more', async $ => {
     plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: true, view: {} },
   })
-  await ui.resize({ columns: 72, rows: 5 })
+  await ui.resize({ columns: 72, rows: 7 })
   const isLittered = async () =>
     (await ui.findAll({ type: 'Box', in: 'pacer' })).some(box => box.props.width === 3.5)
   const spells: boolean[] = []
@@ -54,4 +54,32 @@ test('other surfaces keep a still Jarvis', async $ => {
     expect(await ui.find({ type: 'Svg' })).toBeDefined()
     await ui.unmount()
   }
+})
+
+test('/hat changes his hat, remembers it, and refuses what he lacks', async ($, on) => {
+  mock.store(on)
+  on('command.register', () => ({ value: { command: 'hat' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  const start = () => $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ask = (args: string) => $.command.run({
+    command: 'hat', args, origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 },
+  })
+  const worn = async () => {
+    const ui = await $.ui.mount({ ...band, surface: 'vscode' })
+    const alt = (await ui.find({ type: 'Svg' }))?.props.alt
+    await ui.unmount()
+    return String(alt)
+  }
+
+  await start()
+  expect(await worn()).toMatch(/Santa hat/)
+  await ask('Beanie green')
+  expect(await worn()).toMatch(/green woolly winter hat/)
+  const { text } = await ask('fez')
+  expect(String(text)).toMatch(/birthday/)
+  expect(await worn()).toMatch(/green woolly winter hat/)
+  await start()
+  expect(await worn()).toMatch(/green woolly winter hat/)
+  await ask('none')
+  expect(await worn()).toMatch(/no hat/)
 })

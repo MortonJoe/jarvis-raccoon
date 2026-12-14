@@ -1,32 +1,67 @@
+import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
+import { DEFAULT_HAT, HELP, describeHat, parseHat, savedHat } from './hats'
 import { HEIGHT, WIDTH, picture } from './sprite'
 
 const MAX_TRACK = 84
 const MIN_TRACK = 18
+const ROWS = 7
+
+const hat = atom({ plugin: 'jarvis-raccoon', key: 'hat' } as const, DEFAULT_HAT)
 
 export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    await $.command.register({
+      name: 'hat',
+      description: 'Choose the hat Jarvis the raccoon wears',
+      argumentHint: '[hat or none] [color]',
+      immediate: true,
+    })
+    const saved = savedHat(await $.store.get('hat'))
+    await update($, hat, () => saved)
+
+    return next(e)
+  })
+
+  on('command.run', { command: 'hat' }, async ($, e) => {
+    if (e.args.trim() === '') {
+      return { text: `Jarvis is wearing: ${describeHat(await read($, hat))}.\n${HELP}`, isTextDisplayOnly: true }
+    }
+
+    const choice = parseHat(e.args)
+    if (choice === null) {
+      return { text: `Jarvis doesn't own that one.\n${HELP}`, isTextDisplayOnly: true }
+    }
+
+    await update($, hat, () => choice)
+    await $.store.set('hat', choice)
+
+    return { text: `Jarvis is now wearing: ${describeHat(choice)}.`, isTextDisplayOnly: true }
+  })
+
   // Desktop: he floats over the message box's top edge, with no card round him.
-  on('ui.render', { component: 'BesidePrompt' }, ($, e, next) => {
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
     if (e.surface !== 'desktop') {
       return next(e)
     }
 
     const { Box, Client } = $.ui.resolve(e)
+    const worn = await read($, hat)
     // The message box is centered: what is free on its right is free on its left.
     const promptColumns = e.props.floatColumns - 2 * e.props.maxColumns - 4
     const track = Math.max(MIN_TRACK, Math.min(MAX_TRACK, promptColumns))
 
     return (
       <Box width={0}>
-        <Box position="absolute" anchor="above" right={2} width={track} height={5}>
-          <Client key="pacer" module="./pacer.tsx" props={{ isWorking: e.props.isWorking }} width={track} height={5} />
+        <Box position="absolute" anchor="above" right={2} width={track} height={ROWS}>
+          <Client key="pacer" module="./pacer.tsx" props={{ isWorking: e.props.isWorking, hat: worn }} width={track} height={ROWS} />
         </Box>
       </Box>
     )
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, ($, e, next) => {
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey || e.surface === 'desktop') {
       return next(e)
     }
@@ -38,7 +73,15 @@ export const register: Register = on => {
     }
 
     const { Svg } = $.ui.resolve(e)
+    const worn = await read($, hat)
 
-    return <Svg source={picture()} alt="Jarvis the raccoon, waving" width={WIDTH * 3} height={HEIGHT * 3} />
+    return (
+      <Svg
+        source={picture(worn)}
+        alt={`Jarvis the raccoon, waving, with ${describeHat(worn)}`}
+        width={WIDTH * 3}
+        height={HEIGHT * 3}
+      />
+    )
   })
 }

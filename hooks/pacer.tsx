@@ -1,5 +1,7 @@
 import type { ClientModule } from 'claude-code'
 
+import type { HatChoice } from '../types'
+
 import { BITES, HEIGHT, REACH, TRASH, TRASH_HEIGHT, TRASH_WIDTH, WIDTH, runs, trashRuns } from './sprite'
 import type { Run } from './sprite'
 
@@ -36,7 +38,7 @@ type State = {
   napLeft: number
   pauseLeft: number
 }
-type Props = { isWorking: boolean }
+type Props = { isWorking: boolean; hat: HatChoice }
 
 const START: State = { x: 0, step: 0, isLeft: false, waveLeft: 0, trash: null, eating: null, meals: 0, napLeft: 0, pauseLeft: 0 }
 let isWorking = false
@@ -132,7 +134,7 @@ const Pacer: ClientModule<Props, State> = (props, surface) => {
         </Box>
       ) : null}
       <Box position="absolute" left={x} top={0} width={SPRITE_COLUMNS} height={SPRITE_ROWS}>
-        {draw(runs({ step: Math.floor(step), wave, isLeft, meal, isSitting: pauseLeft > 0, isNapping: pauseLeft === 0 && napLeft > 0 }), SPRITE_COLUMNS, SPRITE_ROWS)}
+        {draw(runs({ step: Math.floor(step), wave, isLeft, meal, isSitting: pauseLeft > 0, isNapping: pauseLeft === 0 && napLeft > 0, hat: props.hat }), SPRITE_COLUMNS, SPRITE_ROWS)}
       </Box>
     </Box>
   )

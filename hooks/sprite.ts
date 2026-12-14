@@ -1,5 +1,12 @@
+import type { HatChoice } from '../types'
+
+import { COLOR_NAMES, DEFAULT_HAT, HATS } from './hats'
+
 export const WIDTH = 32
-export const HEIGHT = 20
+/** Rows kept free above him for a hat. */
+const HEADROOM = 8
+const BODY_HEIGHT = 20
+export const HEIGHT = HEADROOM + BODY_HEIGHT
 
 export const COLORS: Record<string, string> = {
   k: '#2b2021', b: '#4a3837', d: '#63504b', m: '#85706a', l: '#c4aca0', c: '#f0e2d8',
@@ -79,7 +86,7 @@ const STEPS = [
 
 /** `bites` is null while he is still bending down for it. */
 export type Meal = { kind: number; bites: number | null; chew: number }
-export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; isSitting?: boolean }
+export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; isSitting?: boolean; hat?: HatChoice }
 export type Run = { x: number; y: number; length: number; color: string }
 
 const blank = (width: number, height: number): string[][] =>
@@ -91,13 +98,13 @@ const stamp = (grid: string[][], art: readonly string[], left: number, top: numb
     if (pixel !== '.' && line && left + x < line.length) line[left + x] = pixel
   }))
 
-const toRuns = (grid: string[][], isLeft: boolean): Run[] =>
+const toRuns = (grid: string[][], isLeft: boolean, colors: Record<string, string> = COLORS): Run[] =>
   grid.flatMap((row, y) => {
     const line = isLeft ? [...row].reverse() : row
     const found: Run[] = []
     line.forEach((pixel, x) => {
       const last = found[found.length - 1]
-      const color = COLORS[pixel]
+      const color = colors[pixel]
       if (!color) return
       if (last && last.color === color && last.x + last.length === x) last.length += 1
       else found.push({ x, y, length: 1, color })
@@ -118,19 +125,29 @@ export const trashRuns = (kind: number, isLeft: boolean): Run[] => {
 }
 
 /** The drawing as horizontal runs of one color. */
-export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSitting = false }: Pose): Run[] => {
+export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSitting = false, hat = DEFAULT_HAT }: Pose): Run[] => {
   const grid = blank(WIDTH, HEIGHT)
+  const worn = HATS[hat.name]
+  const colors = worn
+    ? { ...COLORS, M: COLOR_NAMES[hat.color ?? ''] ?? worn.main, A: worn.trim }
+    : COLORS
+  const put = (art: readonly string[], left: number, top: number) => stamp(grid, art, left, top + HEADROOM)
+  const putHead = (art: readonly string[], top: number) => {
+    put(art, 15, top)
+    if (worn) put(worn.art, 15, top + 3 - worn.art.length)
+  }
+
   if (isNapping) {
     // Curled low with his legs tucked under him and his eyes shut.
-    stamp(grid, BODY, 0, 7)
-    stamp(grid, HEAD.map((row, y) => (y === 7 ? row.replace(/[we]/g, 'k') : row.replace(/e/g, 'l'))), 15, 7)
-    return toRuns(grid, isLeft)
+    put(BODY, 0, 7)
+    putHead(HEAD.map((row, y) => (y === 7 ? row.replace(/[we]/g, 'k') : row.replace(/e/g, 'l'))), 7)
+    return toRuns(grid, isLeft, colors)
   }
 
   if (isSitting) {
-    stamp(grid, SITTING, 3, 9)
-    stamp(grid, HEAD, 15, 1)
-    return toRuns(grid, isLeft)
+    put(SITTING, 3, 9)
+    putHead(HEAD, 1)
+    return toRuns(grid, isLeft, colors)
   }
 
   const isBending = meal !== null && meal.bites === null
@@ -142,29 +159,29 @@ export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSit
     // A front paw is busy holding the food.
     if (isEating && i === 3) return
     const isNear = i === 0 || i === 3
-    stamp(grid, [isNear ? 'ddd' : 'bbb', 'bbb', 'bbbb'], x, 17 - lift)
+    put([isNear ? 'ddd' : 'bbb', 'bbb', 'bbbb'], x, 17 - lift)
   })
-  stamp(grid, BODY, 0, 4)
+  put(BODY, 0, 4)
 
-  if (isBending) stamp(grid, bitten(meal.kind, 0), REACH, HEIGHT - TRASH_HEIGHT)
-  stamp(grid, HEAD, 15, isBending ? 5 : 1 + (isWalking ? step % 2 : isEating ? meal.chew % 2 : 0))
-  if (wave !== null) stamp(grid, PAW, 9 + (wave % 2), 3)
+  if (isBending) put(bitten(meal.kind, 0), REACH, BODY_HEIGHT - TRASH_HEIGHT)
+  putHead(HEAD, isBending ? 5 : 1 + (isWalking ? step % 2 : isEating ? meal.chew % 2 : 0))
+  if (wave !== null) put(PAW, 9 + (wave % 2), 3)
 
   if (isEating) {
-    stamp(grid, bitten(meal.kind, meal.bites ?? 0), 22, 12)
-    stamp(grid, ['...bb', 'bbbbb', 'dbbb.'], 22, 16)
+    put(bitten(meal.kind, meal.bites ?? 0), 22, 12)
+    put(['...bb', 'bbbbb', 'dbbb.'], 22, 16)
     const crumb = (TRASH[meal.kind % TRASH.length]?.[2] ?? 'c').replace(/\./g, '')[0] ?? 'c'
-    if (meal.chew % 2 === 1) stamp(grid, [crumb + '..', '..' + crumb], 28, 17)
-    else stamp(grid, ['.' + crumb, crumb], 29, 18)
+    if (meal.chew % 2 === 1) put([crumb + '..', '..' + crumb], 28, 17)
+    else put(['.' + crumb, crumb], 29, 18)
   }
 
-  return toRuns(grid, isLeft)
+  return toRuns(grid, isLeft, colors)
 }
 
 /** A still picture, for the surfaces that do not animate. */
-export const picture = (): string =>
+export const picture = (hat: HatChoice): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 3}" height="${HEIGHT * 3}" viewBox="0 0 ${WIDTH} ${HEIGHT}" shape-rendering="crispEdges">` +
-  runs({ step: 0, wave: 0, isLeft: false })
+  runs({ step: 0, wave: 0, isLeft: false, hat })
     .map(run => `<rect x="${run.x}" y="${run.y}" width="${run.length}" height="1" fill="${run.color}"/>`)
     .join('') +
   '</svg>'

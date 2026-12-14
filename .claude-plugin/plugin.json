@@ -1,1 +1,6 @@
-{ "name": "jarvis-raccoon", "version": "0.1.1", "description": "Jarvis, a small raccoon who sits above the prompt" }
+{
+  "name": "jarvis-raccoon",
+  "version": "0.2.0",
+  "description": "Jarvis, a small raccoon who sits above the prompt and wears the hat you choose",
+  "types": "./types/index.d.ts"
+}

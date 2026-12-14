@@ -26,9 +26,27 @@ claude plugin install jarvis-raccoon --marketplace MortonJoe/jarvis-raccoon
 
 In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `MortonJoe/jarvis-raccoon`, then **Add plugin**.
 
+## Hats
+
+He wears a Santa hat until you choose another. Type `/hat` and a name:
+
+| Command | He wears |
+|---|---|
+| `/hat santa` | Santa hat |
+| `/hat beanie` | woolly winter hat |
+| `/hat lights` | string of festive lights |
+| `/hat star` | star on a headband |
+| `/hat flowers` | flower crown |
+| `/hat birthday` | birthday cake hat with lit candles |
+| `/hat pumpkin` | pumpkin cap |
+| `/hat none` | no hat |
+
+Add a color to any hat, such as `/hat beanie green`: red, orange, gold, green, teal, blue, purple, pink, white or black. `/hat` alone shows what he is wearing. Your choice is remembered between sessions. The terminal's text face has no hat.
+
 ## Changing him
 
 - `hooks/sprite.ts`: the pixel art, colors and menu
+- `hooks/hats.ts`: the hats and their colors
 - `hooks/pacer.tsx`: his speed, naps and meals
 - `hooks/register.tsx`: where he appears
 
