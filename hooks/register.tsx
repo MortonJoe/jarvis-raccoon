@@ -6,7 +6,9 @@ import { HEIGHT, WIDTH, menuAt, picture } from './sprite'
 
 const MAX_TRACK = 84
 const MIN_TRACK = 18
-const ROWS = 7
+const ROWS = 4
+/** Points to a pixel of the still picture. */
+const PICTURE_SCALE = 1.5
 
 const hat = atom({ plugin: 'jarvis-raccoon', key: 'hat' } as const, DEFAULT_HAT)
 
@@ -89,8 +91,8 @@ export const register: Register = on => {
       <Svg
         source={picture(worn)}
         alt={`Jarvis the raccoon, waving, with ${describeHat(worn)}`}
-        width={WIDTH * 3}
-        height={HEIGHT * 3}
+        width={WIDTH * PICTURE_SCALE}
+        height={HEIGHT * PICTURE_SCALE}
       />
     )
   })

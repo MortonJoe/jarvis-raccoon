@@ -6,14 +6,16 @@ import { BITES, HEIGHT, REACH, TRASH_HEIGHT, TRASH_WIDTH, WIDTH, runs, trashRuns
 import type { Run } from './sprite'
 
 // A character cell is about twice as tall as it is wide, so these are square.
-const PIXEL_COLUMNS = 0.5
-const PIXEL_ROWS = 0.25
+const PIXEL_COLUMNS = 0.25
+const PIXEL_ROWS = 0.125
 const SPRITE_COLUMNS = WIDTH * PIXEL_COLUMNS
 const SPRITE_ROWS = HEIGHT * PIXEL_ROWS
+/** The region is whole rows; he stands on its bottom edge. */
+const REGION_ROWS = Math.ceil(SPRITE_ROWS)
 const TICK_MS = 130
 const WAVE_TICKS = 16
-const STROLL = 0.2
-const TROT = 0.45
+const STROLL = 0.13
+const TROT = 0.3
 /** About ninety seconds asleep after each idle walk. */
 const NAP_TICKS = 700
 /** How long each z of a nap shows before the next joins it. */
@@ -49,8 +51,8 @@ let menu: number[] = []
 /** Drops the next piece a short walk ahead, or behind him near an end. */
 const litter = (now: State, end: number): Trash => {
   const ahead = now.isLeft ? now.x : end - now.x
-  const isLeft = ahead < 8 ? !now.isLeft : now.isLeft
-  const distance = 8 + ((now.meals * 5) % 13)
+  const isLeft = ahead < 5 ? !now.isLeft : now.isLeft
+  const distance = 5 + ((now.meals * 5) % 9)
   const at = Math.min(end, Math.max(0, now.x + (isLeft ? -distance : distance)))
   return { kind: menu[now.meals % menu.length] ?? 0, at, isLeft }
 }
@@ -131,13 +133,13 @@ const Pacer: ClientModule<Props, State> = (props, surface) => {
   const reach = (trash?.isLeft ? WIDTH - REACH - TRASH_WIDTH : REACH) * PIXEL_COLUMNS
 
   return (
-    <Box width="100%" height={SPRITE_ROWS}>
+    <Box width="100%" height={REGION_ROWS}>
       {trash && eating === null ? (
-        <Box position="absolute" left={trash.at + reach} top={SPRITE_ROWS - trashRows} width={trashColumns} height={trashRows}>
+        <Box position="absolute" left={trash.at + reach} top={REGION_ROWS - trashRows} width={trashColumns} height={trashRows}>
           {draw(trashRuns(trash.kind, trash.isLeft), trashColumns, trashRows)}
         </Box>
       ) : null}
-      <Box position="absolute" left={x} top={0} width={SPRITE_COLUMNS} height={SPRITE_ROWS}>
+      <Box position="absolute" left={x} top={REGION_ROWS - SPRITE_ROWS} width={SPRITE_COLUMNS} height={SPRITE_ROWS}>
         {draw(runs({ step: Math.floor(step), wave, isLeft, meal, isSitting: pauseLeft > 0, isNapping: pauseLeft === 0 && napLeft > 0, snores: Math.floor((NAP_TICKS - napLeft) / SNORE_TICKS) % 4, hat: props.hat }), SPRITE_COLUMNS, SPRITE_ROWS)}
       </Box>
     </Box>

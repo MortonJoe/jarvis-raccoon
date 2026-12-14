@@ -11,21 +11,21 @@ test('he walks to the far end, waves, and walks back', async ($, on) => {
     plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: false, view: {} },
   })
-  await ui.resize({ columns: 72, rows: 7 })
+  await ui.resize({ columns: 72, rows: 4 })
   const sprite = async () => {
     const boxes = await ui.findAll({ type: 'Box', in: 'pacer' })
-    if (!boxes.some(box => box.props.width === 16)) throw new Error(JSON.stringify(boxes.slice(0, 4)).slice(0, 900))
-    const found = boxes.find(box => box.props.width === 16 && box.props.height === 7)
+    if (!boxes.some(box => box.props.width === 8)) throw new Error(JSON.stringify(boxes.slice(0, 4)).slice(0, 900))
+    const found = boxes.find(box => box.props.width === 8 && box.props.height === 3.5)
     return Number(found?.props.left)
   }
   const places: number[] = []
-  for (let i = 0; i < 160; i += 1) {
+  for (let i = 0; i < 200; i += 1) {
     places.push(await sprite())
     await ui.advance(1300)
   }
   const far = places.indexOf(Math.max(...places))
   expect(places[0]).toBe(0)
-  expect(places[far]).toBe(72 - 16)
+  expect(places[far]).toBe(72 - 8)
   expect(Math.min(...places.slice(far))).toBe(0)
   await ui.unmount()
 })
@@ -36,9 +36,9 @@ test('while working he walks to litter, eats it, and finds more', async ($, on) 
     plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: true, view: {} },
   })
-  await ui.resize({ columns: 72, rows: 7 })
+  await ui.resize({ columns: 72, rows: 4 })
   const isLittered = async () =>
-    (await ui.findAll({ type: 'Box', in: 'pacer' })).some(box => box.props.width === 3.5)
+    (await ui.findAll({ type: 'Box', in: 'pacer' })).some(box => box.props.width === 1.75)
   const spells: boolean[] = []
   for (let i = 0; i < 900; i += 1) {
     await ui.advance(130)
@@ -127,7 +127,7 @@ test('candy canes are on the menu in December alone', async ($, on) => {
     const { menu } = (await ui.find({ type: 'Client' }))?.props.props as { menu: number[] }
     expect(menu.includes(4)).toBe(month === 11)
     // He draws and eats what is on it without fault.
-    await ui.resize({ columns: 72, rows: 7 })
+    await ui.resize({ columns: 72, rows: 4 })
     await ui.advance(20000)
     expect((await ui.findAll({ type: 'Box', in: 'pacer' })).length).toBeGreaterThan(50)
     await ui.unmount()
@@ -141,7 +141,7 @@ test("z's drift up while he naps, and only then", async ($, on) => {
     props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: false, view: {} },
   })
   // As wide as he is, so he waves, sits and naps without a walk.
-  await ui.resize({ columns: 16, rows: 7 })
+  await ui.resize({ columns: 8, rows: 4 })
   const inkOfZs = async () =>
     (await ui.findAll({ type: 'Box', in: 'pacer' })).filter(box => box.props.backgroundColor === '#9fb0ba').length
   const seen: number[] = []
