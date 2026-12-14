@@ -100,14 +100,36 @@ test('left to himself, his hats follow the calendar', async ($, on) => {
     return String(alt).replace('Jarvis the raccoon, waving, with ', '')
   }
 
-  for (let month = 0; month < 9; month += 1) {
-    expect(await wornAt(new Date(2026, month, 15))).toBe('no hat')
-  }
   // Each changeover is at local midnight.
+  expect(await wornAt(new Date(2026, 1, 28, 23, 59))).toBe('no hat')
+  expect(await wornAt(new Date(2026, 2, 1))).toBe('flower crown')
+  expect(await wornAt(new Date(2026, 3, 15))).toBe('flower crown')
+  expect(await wornAt(new Date(2026, 4, 31, 23, 59))).toBe('flower crown')
+  for (let month = 5; month < 9; month += 1) {
+    expect(await wornAt(new Date(2026, month, 1))).toBe('no hat')
+  }
   expect(await wornAt(new Date(2026, 8, 30, 23, 59))).toBe('no hat')
   expect(await wornAt(new Date(2026, 9, 1))).toBe('pumpkin cap')
   expect(await wornAt(new Date(2026, 10, 30, 23, 59))).toBe('pumpkin cap')
   expect(await wornAt(new Date(2026, 11, 1))).toBe('Santa hat')
   expect(await wornAt(new Date(2026, 11, 31, 23, 59))).toBe('Santa hat')
   expect(await wornAt(new Date(2027, 0, 1))).toBe('no hat')
+})
+
+test('candy canes are on the menu in December alone', async ($, on) => {
+  const clock = mock.clock(on, { now: new Date(2026, 0, 1).getTime() })
+  for (let month = 0; month < 12; month += 1) {
+    await clock.set(new Date(2026, month, 15).getTime())
+    const ui = await $.ui.mount({
+      plugin: 'jarvis-raccoon', component: 'BesidePrompt', surface: 'desktop',
+      props: { maxColumns: 12, floatRows: 20, floatColumns: 100, isWorking: true, view: {} },
+    })
+    const { menu } = (await ui.find({ type: 'Client' }))?.props.props as { menu: number[] }
+    expect(menu.includes(4)).toBe(month === 11)
+    // He draws and eats what is on it without fault.
+    await ui.resize({ columns: 72, rows: 7 })
+    await ui.advance(20000)
+    expect((await ui.findAll({ type: 'Box', in: 'pacer' })).length).toBeGreaterThan(50)
+    await ui.unmount()
+  }
 })

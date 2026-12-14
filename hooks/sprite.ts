@@ -63,13 +63,20 @@ const SITTING = [
 
 const PAW = ['b.b.b', 'bbbbb', '.bbb.', '.bbb.', '..dd.', '..ddd', '...dd', '...dd']
 
-/** Scraps, seven pixels by six: apple core, pizza slice, fish bones, drumstick. */
+/** Scraps, seven pixels by six: apple core, pizza slice, fish bones, drumstick, candy cane. */
 export const TRASH = [
   ['...og..', '.rrorr.', '..ccc..', '..cnc..', '..ccc..', '.rrrrr.'],
   ['ooooooo', 'oyyyryo', '.yryyy.', '.yyyry.', '..yyy..', '...y...'],
   ['.....ss', 's.s.sss', 'ss.s.ns', 'sssssss', 'ss.s.ss', 's.s.ss.'],
   ['..ooo..', '.oyooo.', '.ooood.', '..ood..', '...c...', '..c.c..'],
+  ['.rccrr.', 'rr..cc.', 'cc..rr.', '....cc.', '....rr.', '....cc.'],
 ]
+const EVERYDAY = [0, 1, 2, 3]
+const DECEMBER = [4, 0, 1, 4, 2, 3]
+
+/** What he finds to eat, as places in `TRASH`, by the person's local calendar. */
+export const menuAt = (now: number): number[] => (new Date(now).getMonth() === 11 ? DECEMBER : EVERYDAY)
+
 export const TRASH_WIDTH = 7
 export const TRASH_HEIGHT = 6
 export const BITES = 4

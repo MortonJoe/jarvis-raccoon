@@ -57,7 +57,9 @@ export const COLOR_NAMES: Record<string, string> = {
 const NO_HAT: HatChoice = { name: 'none', color: null }
 
 /** What he wears by himself, by month (1 to 12); no hat in the months not named. */
-const SEASONS: Record<number, string> = { 10: 'pumpkin', 11: 'pumpkin', 12: 'santa' }
+const SEASONS: Record<number, string> = {
+  3: 'flowers', 4: 'flowers', 5: 'flowers', 10: 'pumpkin', 11: 'pumpkin', 12: 'santa',
+}
 
 /** Until a person chooses, his hats follow the calendar. */
 export const DEFAULT_HAT: HatChoice = { name: 'auto', color: null }
@@ -71,7 +73,7 @@ export const hatAt = (choice: HatChoice, now: number): HatChoice => {
 
 export const HELP = [
   `Hats: ${Object.keys(HATS).join(', ')}, or none.`,
-  'auto follows the season: pumpkin in October and November, Santa hat in December, no hat otherwise.',
+  'auto follows the season: flowers from March to May, pumpkin in October and November, Santa hat in December, no hat otherwise.',
   `Colors, if you like: ${Object.keys(COLOR_NAMES).join(', ')}.`,
   'For example: /hat beanie green',
 ].join('\n')

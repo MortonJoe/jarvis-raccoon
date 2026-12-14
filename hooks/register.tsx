@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import { DEFAULT_HAT, HELP, describeHat, hatAt, parseHat, savedHat } from './hats'
-import { HEIGHT, WIDTH, picture } from './sprite'
+import { HEIGHT, WIDTH, menuAt, picture } from './sprite'
 
 const MAX_TRACK = 84
 const MIN_TRACK = 18
@@ -56,7 +56,8 @@ export const register: Register = on => {
     }
 
     const { Box, Client } = $.ui.resolve(e)
-    const worn = hatAt(await read($, hat), await $.clock.now())
+    const now = await $.clock.now()
+    const worn = hatAt(await read($, hat), now)
     // The message box is centered: what is free on its right is free on its left.
     const promptColumns = e.props.floatColumns - 2 * e.props.maxColumns - 4
     const track = Math.max(MIN_TRACK, Math.min(MAX_TRACK, promptColumns))
@@ -64,7 +65,7 @@ export const register: Register = on => {
     return (
       <Box width={0}>
         <Box position="absolute" anchor="above" right={2} width={track} height={ROWS}>
-          <Client key="pacer" module="./pacer.tsx" props={{ isWorking: e.props.isWorking, hat: worn }} width={track} height={ROWS} />
+          <Client key="pacer" module="./pacer.tsx" props={{ isWorking: e.props.isWorking, hat: worn, menu: menuAt(now) }} width={track} height={ROWS} />
         </Box>
       </Box>
     )

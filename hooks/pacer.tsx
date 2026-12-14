@@ -2,7 +2,7 @@ import type { ClientModule } from 'claude-code'
 
 import type { HatChoice } from '../types'
 
-import { BITES, HEIGHT, REACH, TRASH, TRASH_HEIGHT, TRASH_WIDTH, WIDTH, runs, trashRuns } from './sprite'
+import { BITES, HEIGHT, REACH, TRASH_HEIGHT, TRASH_WIDTH, WIDTH, runs, trashRuns } from './sprite'
 import type { Run } from './sprite'
 
 // A character cell is about twice as tall as it is wide, so these are square.
@@ -38,10 +38,11 @@ type State = {
   napLeft: number
   pauseLeft: number
 }
-type Props = { isWorking: boolean; hat: HatChoice }
+type Props = { isWorking: boolean; hat: HatChoice; menu: number[] }
 
 const START: State = { x: 0, step: 0, isLeft: false, waveLeft: 0, trash: null, eating: null, meals: 0, napLeft: 0, pauseLeft: 0 }
 let isWorking = false
+let menu: number[] = []
 
 /** Drops the next piece a short walk ahead, or behind him near an end. */
 const litter = (now: State, end: number): Trash => {
@@ -49,7 +50,7 @@ const litter = (now: State, end: number): Trash => {
   const isLeft = ahead < 8 ? !now.isLeft : now.isLeft
   const distance = 8 + ((now.meals * 5) % 13)
   const at = Math.min(end, Math.max(0, now.x + (isLeft ? -distance : distance)))
-  return { kind: now.meals % TRASH.length, at, isLeft }
+  return { kind: menu[now.meals % menu.length] ?? 0, at, isLeft }
 }
 
 const advance = (now: State, end: number): State => {
@@ -90,6 +91,7 @@ const advance = (now: State, end: number): State => {
 
 const Pacer: ClientModule<Props, State> = (props, surface) => {
   isWorking = props.isWorking
+  menu = props.menu
 
   if (surface.state === undefined) {
     surface.setState(START)

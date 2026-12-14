@@ -3,7 +3,7 @@
 A small pixel-art raccoon who lives on top of the message box in Claude Code.
 
 - **While Claude is idle**, he strolls across, waves a paw, sits for a moment, and naps for about 90 seconds.
-- **While Claude is working**, he finds food scraps and eats them: an apple core, a slice of pizza, fish bones and a drumstick. He sits between courses.
+- **While Claude is working**, he finds food scraps and eats them: an apple core, a slice of pizza, fish bones and a drumstick. In December he finds candy canes too. He sits between courses.
 - **When the window is in the background**, or reduced motion is on, he stands still.
 
 He is animated in the Code tab of the Claude desktop app. In a terminal he is a small text face above the prompt, and in VS Code and the mobile apps he is a still picture.
@@ -30,9 +30,10 @@ In the Claude desktop app: click **+** next to the prompt box, then **Plugins**,
 
 His hats follow your computer's calendar:
 
+- **March to May**: flower crown
 - **October and November**: pumpkin cap
 - **December**: Santa hat
-- **January to September**: no hat
+- **The rest of the year**: no hat
 
 To choose for yourself, type `/hat` and a name. Your choice stays on all year, until you change it or go back to the calendar with `/hat auto`.
 
