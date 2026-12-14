@@ -1,0 +1,35 @@
+# Jarvis the raccoon
+
+A small pixel-art raccoon who lives on top of the message box in Claude Code.
+
+- **While Claude is idle**, he strolls across, waves a paw, and naps for about 90 seconds.
+- **While Claude is working**, he finds food scraps and eats them: an apple core, a slice of pizza, fish bones and a drumstick.
+- **When the window is in the background**, or reduced motion is on, he stands still.
+
+He is animated in the Code tab of the Claude desktop app. In a terminal he is a small text face above the prompt, and in VS Code and the mobile apps he is a still picture.
+
+Built and tested with Claude Code 2.1.345. Older versions may not support the layer he walks on.
+
+## Install
+
+At the prompt of a Claude Code terminal session:
+
+```
+/plugin install jarvis-raccoon --marketplace MortonJoe/jarvis-raccoon
+```
+
+From a shell:
+
+```bash
+claude plugin install jarvis-raccoon --marketplace MortonJoe/jarvis-raccoon
+```
+
+In the Claude desktop app: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `MortonJoe/jarvis-raccoon`, then **Add plugin**.
+
+## Changing him
+
+- `hooks/sprite.ts`: the pixel art, colors and menu
+- `hooks/pacer.tsx`: his speed, naps and meals
+- `hooks/register.tsx`: where he appears
+
+Run the tests with `claude plugin test .`
