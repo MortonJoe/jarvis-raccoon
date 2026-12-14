@@ -14,7 +14,7 @@ const STROLL = 0.2
 const TROT = 0.45
 /** About ninety seconds asleep after each idle walk. */
 const NAP_TICKS = 700
-/** About ten seconds standing between one scrap and the next. */
+/** About ten seconds sitting, between scraps and before a nap. */
 const PAUSE_TICKS = 77
 const BEND_TICKS = 4
 const BITE_TICKS = 6
@@ -51,6 +51,9 @@ const litter = (now: State, end: number): Trash => {
 }
 
 const advance = (now: State, end: number): State => {
+  // New work cuts short the sit and the nap that follow an idle walk.
+  if (isWorking && now.napLeft > 0) return { ...now, napLeft: 0, pauseLeft: 0 }
+
   if (now.eating !== null) {
     const eating = now.eating + 1
     return eating < MEAL_TICKS
@@ -71,8 +74,10 @@ const advance = (now: State, end: number): State => {
 
   if (now.waveLeft > 0) {
     const waveLeft = now.waveLeft - 1
-    return { ...now, trash: null, waveLeft, isLeft: waveLeft === 0 ? now.x > 0 : now.isLeft, napLeft: waveLeft === 0 ? NAP_TICKS : 0 }
+    return { ...now, trash: null, waveLeft, isLeft: waveLeft === 0 ? now.x > 0 : now.isLeft, napLeft: waveLeft === 0 ? NAP_TICKS : 0, pauseLeft: waveLeft === 0 ? PAUSE_TICKS : 0 }
   }
+
+  if (now.pauseLeft > 0) return { ...now, trash: null, pauseLeft: now.pauseLeft - 1 }
 
   if (now.napLeft > 0) return { ...now, trash: null, napLeft: now.napLeft - 1 }
 
@@ -127,7 +132,7 @@ const Pacer: ClientModule<Props, State> = (props, surface) => {
         </Box>
       ) : null}
       <Box position="absolute" left={x} top={0} width={SPRITE_COLUMNS} height={SPRITE_ROWS}>
-        {draw(runs({ step: pauseLeft > 0 ? 1 : Math.floor(step), wave, isLeft, meal, isNapping: napLeft > 0 }), SPRITE_COLUMNS, SPRITE_ROWS)}
+        {draw(runs({ step: Math.floor(step), wave, isLeft, meal, isSitting: pauseLeft > 0, isNapping: pauseLeft === 0 && napLeft > 0 }), SPRITE_COLUMNS, SPRITE_ROWS)}
       </Box>
     </Box>
   )

@@ -39,6 +39,21 @@ const BODY = [
   '......dddddddddddddddddd',
 ]
 
+/** Upright on his haunches, front paws together, tail curled beside him. */
+const SITTING = [
+  '..bb',
+  '.bbbb',
+  '.llll........ddd',
+  '.mmmm.......dmmmm',
+  '.bbbbb.....dmmmmmm',
+  '.lllll....dmmmmmmrrRrrmd',
+  '..mmmmm..dmmmmmmmlllllmd',
+  '..bbbbbbdmmmmdmmmlllllmd',
+  '...lllldmmmmmmdmmlllllmd',
+  '....mmmdmmmmmmddbbblbbbd',
+  '.....bbbbbbbbbbbbbblbbbb',
+]
+
 const PAW = ['b.b.b', 'bbbbb', '.bbb.', '.bbb.', '..dd.', '..ddd', '...dd', '...dd']
 
 /** Scraps, seven pixels by six: apple core, pizza slice, fish bones, drumstick. */
@@ -64,7 +79,7 @@ const STEPS = [
 
 /** `bites` is null while he is still bending down for it. */
 export type Meal = { kind: number; bites: number | null; chew: number }
-export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean }
+export type Pose = { step: number; wave: number | null; isLeft: boolean; meal?: Meal | null; isNapping?: boolean; isSitting?: boolean }
 export type Run = { x: number; y: number; length: number; color: string }
 
 const blank = (width: number, height: number): string[][] =>
@@ -103,12 +118,18 @@ export const trashRuns = (kind: number, isLeft: boolean): Run[] => {
 }
 
 /** The drawing as horizontal runs of one color. */
-export const runs = ({ step, wave, isLeft, meal = null, isNapping = false }: Pose): Run[] => {
+export const runs = ({ step, wave, isLeft, meal = null, isNapping = false, isSitting = false }: Pose): Run[] => {
   const grid = blank(WIDTH, HEIGHT)
   if (isNapping) {
     // Curled low with his legs tucked under him and his eyes shut.
     stamp(grid, BODY, 0, 7)
     stamp(grid, HEAD.map((row, y) => (y === 7 ? row.replace(/[we]/g, 'k') : row.replace(/e/g, 'l'))), 15, 7)
+    return toRuns(grid, isLeft)
+  }
+
+  if (isSitting) {
+    stamp(grid, SITTING, 3, 9)
+    stamp(grid, HEAD, 15, 1)
     return toRuns(grid, isLeft)
   }
 
